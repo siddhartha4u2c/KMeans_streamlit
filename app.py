@@ -57,7 +57,7 @@ with st.sidebar:
         horizontal=False,
     )
 
-    df: pd.DataFrame
+    df: pd.DataFrame | None = None
     if source == "Bundled sample CSV":
         if not SAMPLE_PATH.is_file():
             st.error(
@@ -73,37 +73,47 @@ with st.sidebar:
         df = synthetic_data(n_samples, centers, cluster_std, int(seed))
     else:
         up = st.file_uploader("CSV with two numeric columns", type=["csv"])
-        if up is None:
-            st.info("Upload a CSV with at least two numeric columns.")
+        if up is not None:
+            df = pd.read_csv(up)
+        else:
+            st.info("Choose a CSV file below to load plots on the main page.")
+
+    if df is None:
+        pass
+    else:
+        st.subheader("Columns")
+        numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
+        if len(numeric_cols) < 2:
+            st.error("Need at least two numeric columns for 2D visualization.")
             st.stop()
-        df = pd.read_csv(up)
+        x_col = st.selectbox("X axis", numeric_cols, index=0)
+        y_col = st.selectbox(
+            "Y axis",
+            [c for c in numeric_cols if c != x_col] or numeric_cols,
+            index=0,
+        )
 
-    st.subheader("Columns")
-    numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
-    if len(numeric_cols) < 2:
-        st.error("Need at least two numeric columns for 2D visualization.")
-        st.stop()
-    default_x = numeric_cols[0]
-    default_y = numeric_cols[1] if len(numeric_cols) > 1 else numeric_cols[0]
-    x_col = st.selectbox("X axis", numeric_cols, index=min(0, len(numeric_cols) - 1))
-    y_col = st.selectbox(
-        "Y axis",
-        [c for c in numeric_cols if c != x_col] or numeric_cols,
-        index=0,
+        st.subheader("Model")
+        k = st.slider("Number of clusters (k)", 2, min(15, max(2, len(df) // 5)), 4)
+        random_state = st.number_input("K-Means random seed", 0, 9999, 42)
+        show_true = st.checkbox(
+            "Show true labels (if column exists)",
+            value="true_cluster" in df.columns,
+            disabled="true_cluster" not in df.columns,
+        )
+        show_centroids = st.checkbox("Show cluster centers", value=True)
+        show_elbow = st.checkbox("Show elbow chart", value=True)
+        k_max_elbow = st.slider("Elbow: max k", 3, 20, 10)
+
+
+if df is None:
+    st.warning(
+        "No data loaded yet. In the **sidebar** (click **>** if it is hidden): either "
+        "choose **Bundled sample CSV** or **Synthetic (make_blobs)**, or under "
+        "**Upload CSV** select a `.csv` file with two numeric columns. "
+        "Then scroll down on this page to see the charts."
     )
-
-    st.subheader("Model")
-    k = st.slider("Number of clusters (k)", 2, min(15, max(2, len(df) // 5)), 4)
-    random_state = st.number_input("K-Means random seed", 0, 9999, 42)
-    show_true = st.checkbox(
-        "Show true labels (if column exists)",
-        value="true_cluster" in df.columns,
-        disabled="true_cluster" not in df.columns,
-    )
-    show_centroids = st.checkbox("Show cluster centers", value=True)
-    show_elbow = st.checkbox("Show elbow chart", value=True)
-    k_max_elbow = st.slider("Elbow: max k", 3, 20, 10)
-
+    st.stop()
 
 # Prepare design matrix
 plot_df = df.copy()

@@ -77,6 +77,34 @@ streamlit run app.py
 
 The app opens in your browser (default URL shown in the terminal).
 
+## Deploy on [Render](https://render.com)
+
+Render runs the app as a **Web Service** and sets `PORT` for you. The sample CSV in `data/` is in the repo, so **Bundled sample CSV** works without extra storage.
+
+### Option A — Dashboard (manual)
+
+1. Push this repository to GitHub (or GitLab / connect a repo Render supports).
+2. In the [Render dashboard](https://dashboard.render.com), click **New +** → **Web Service** and connect the repository.
+3. Configure:
+   - **Runtime:** Python
+   - **Build command:** `pip install -r requirements.txt`
+   - **Start command:**  
+     `streamlit run app.py --server.port=$PORT --server.address=0.0.0.0 --server.headless true`
+   - **Instance type:** Free (or paid if you prefer).
+4. Add an environment variable if needed: **PYTHON_VERSION** = `3.11.8` (Render’s UI may also let you pick Python 3.11 when creating the service).
+5. Create the service and wait for the first deploy. Open the **URL** Render assigns (e.g. `https://kmeans-streamlit.onrender.com`).
+
+### Option B — Blueprint (`render.yaml`)
+
+1. Commit and push `render.yaml` at the repo root.
+2. In Render: **New +** → **Blueprint** → select the repo → confirm the service from the blueprint.
+
+### Notes
+
+- **Cold starts:** On the free tier the service sleeps after idle time; the first request can take ~30–60 seconds.
+- **Upload CSV:** Still works in the browser; only session memory is used (no persistent disk unless you add a [Render disk](https://render.com/docs/disks)).
+- Official Streamlit + cloud tips: [Streamlit deployment](https://docs.streamlit.io/knowledge-base/tutorials/deploy) (same `PORT` / `0.0.0.0` idea as other hosts).
+
 ### Using the UI
 
 - **Sidebar → Data**
@@ -105,6 +133,13 @@ The app opens in your browser (default URL shown in the terminal).
 | **Inertia** | Sum of squared distances from each point to its assigned centroid. Lower is tighter clusters; always decreases as k increases. |
 | **Silhouette score** | How well-separated clusters are (roughly −1 to 1). Requires k ≥ 2 and at least two distinct labels in the result. |
 | **Elbow** | Visual aid for picking k using inertia; no single automatic threshold. |
+
+## Troubleshooting: charts not showing
+
+1. **Sidebar data source** — Under **Data → Source**, pick **Bundled sample CSV** or **Synthetic (make_blobs)**. If you choose **Upload CSV**, you must **choose a `.csv` file** in the uploader; until then, no plots run (the app now shows a warning on the main page).
+2. **Scroll down** — Metrics appear first; **Cluster assignments** (scatter plot) and **Elbow** are **below** the four metric cards.
+3. **Axes** — For the sample file, use **X axis = `feature_1`** and **Y axis = `feature_2`** (defaults).
+4. **Sidebar hidden** — On small screens, open the sidebar with the **arrow** in the top-left so you can change **Source** and columns.
 
 ## Requirements
 
