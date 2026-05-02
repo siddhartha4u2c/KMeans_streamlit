@@ -1,0 +1,13 @@
+# Production-friendly defaults for cloud hosting (Render, etc.)
+# See: https://docs.streamlit.io/library/advanced-features/configuration
+
+[global]
+developmentMode = false
+
+[server]
+headless = true
+enableCORS = false
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false

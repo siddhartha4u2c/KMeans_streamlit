@@ -11,3 +11,6 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.11.8"
+      # Matches .streamlit/config.toml — avoids serving dev-mode assets in production
+      - key: STREAMLIT_GLOBAL_DEVELOPMENT_MODE
+        value: "false"

@@ -105,6 +105,19 @@ Render runs the app as a **Web Service** and sets `PORT` for you. The sample CSV
 - **Upload CSV:** Still works in the browser; only session memory is used (no persistent disk unless you add a [Render disk](https://render.com/docs/disks)).
 - Official Streamlit + cloud tips: [Streamlit deployment](https://docs.streamlit.io/knowledge-base/tutorials/deploy) (same `PORT` / `0.0.0.0` idea as other hosts).
 
+### Troubleshooting: `Failed to fetch dynamically imported module` (static `.js` files)
+
+This usually means the browser loaded **old HTML** but the server now serves **new Streamlit JS chunks** (different file hashes), or a **cold deploy** returned errors for some asset requests. It is a [known class of issues](https://github.com/streamlit/streamlit/issues/10510) with Streamlit’s lazy-loaded frontend bundles.
+
+**Do this:**
+
+1. **Hard refresh** the app: `Ctrl+Shift+R` (Windows/Linux) or `Cmd+Shift+R` (macOS), or open in a **private/incognito** window.
+2. **Clear site data** for your `*.onrender.com` URL if the error persists (cached failed chunk loads can stick).
+3. On Render: **Manual Deploy → Clear build cache & deploy** so the service rebuilds with the pinned `streamlit==…` from `requirements.txt` and the same static assets end-to-end.
+4. After each **new deploy**, do a hard refresh once so the tab loads HTML and JS from the **same** release.
+
+This repo pins Streamlit in `requirements.txt` and sets production flags in **`.streamlit/config.toml`** and `render.yaml` to reduce version skew and dev-mode asset mismatches.
+
 ### Using the UI
 
 - **Sidebar → Data**
